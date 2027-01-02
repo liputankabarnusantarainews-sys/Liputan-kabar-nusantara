@@ -237,11 +237,11 @@ async function cariInternet(kueri, env) {
    endpoint kompatibel-OpenAI Gemini. Penyedia ditentukan otomatis:
    - Jika kunci OPENAI_API_KEY diawali "AIza" → otomatis memakai Gemini:
        base: https://generativelanguage.googleapis.com/v1beta/openai
-       model bawaan: gemini-2.5-flash
+       model bawaan: gemini-3.5-flash-lite
    - Atau set manual lewat var: OPENAI_BASE_URL / OPENAI_MODEL.
    Gemini tidak memakai "tool_choice" — worker menanganinya otomatis. */
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
-const GEMINI_MODEL_BAWAAN = "gemini-2.5-flash";
+const GEMINI_MODEL_BAWAAN = "gemini-3.5-flash-lite";
 function penyediaAI(env) {
   let dasar = String(env.OPENAI_BASE_URL || "").replace(/\/+$/, "");
   const kunci = String(env.OPENAI_API_KEY || "");
@@ -307,7 +307,7 @@ async function panggilOpenAI(env, messages, opsi) {
       try { const d = await r.json(); detail = (d.error && d.error.message) || ""; } catch (e) {}
       if (r.status === 401) throw { kode: 502, pesan: (p.gemini ? "API Key Gemini" : "API Key OpenAI") + " ditolak (tidak valid). Periksa kembali secret OPENAI_API_KEY." };
       if (r.status === 429) throw { kode: 429, pesan: "Batas penggunaan API AI sudah tercapai (kuota gratis Gemini juga bisa habis). Coba lagi beberapa saat lagi." };
-      if (r.status === 404) throw { kode: 502, pesan: "Model AI tidak ditemukan. Periksa pengaturan OPENAI_MODEL di server (contoh Gemini: gemini-2.5-flash, gemini-2.0-flash)." };
+      if (r.status === 404) throw { kode: 502, pesan: "Model AI tidak ditemukan. Periksa pengaturan OPENAI_MODEL di server (contoh Gemini: gemini-3.5-flash-lite, gemini-2.0-flash)." };
       throw { kode: 502, pesan: "Layanan AI sedang gangguan" + (detail ? " (" + String(detail).slice(0, 120) + ")" : "") + ". Coba sesaat lagi." };
     }
     return r;
